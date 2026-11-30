@@ -1164,17 +1164,12 @@
     gap: var(--space-32);
   }
 
-  .pdp-weave {
-    width: 1299.245px;
-    height: 20px;
-  }
-
   .pdp-weave--top {
-    top: -1.45px;
+    top: -1px;
   }
 
   .pdp-weave--bottom {
-    bottom: -0.55px;
+    bottom: -1px;
   }
 
   .pdp-description-section__title {

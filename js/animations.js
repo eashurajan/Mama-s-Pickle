@@ -115,32 +115,7 @@ function initAnimations() {
   const heroVideoCard = document.querySelector('[data-hero-video]');
   const heroVideoEl = heroVideoCard ? heroVideoCard.querySelector('.hero-banner__video') : null;
 
-  const HERO_PLAYED_KEY = 'mamasPickleHeroPlayed';
-  let hasPlayedHeroBefore = false;
-  try {
-    hasPlayedHeroBefore = window.localStorage.getItem(HERO_PLAYED_KEY) === '1';
-  } catch (e) {
-    hasPlayedHeroBefore = false;
-  }
-
-  const markHeroAsPlayed = () => {
-    try {
-      window.localStorage.setItem(HERO_PLAYED_KEY, '1');
-    } catch (e) {
-      // Ignore storage errors in restricted browsing modes
-    }
-  };
-
-  if (heroBanner && heroNavbar && heroTitle && heroVideoCard && heroVideoEl && hasPlayedHeroBefore) {
-    heroVideoEl.loop = true;
-    heroVideoEl.controls = false;
-    heroVideoEl.muted = true;
-    heroVideoEl.playsInline = true;
-    const repeatPlay = heroVideoEl.play();
-    if (repeatPlay && typeof repeatPlay.catch === 'function') {
-      repeatPlay.catch(() => {});
-    }
-  } else if (heroBanner && heroNavbar && heroTitle && heroVideoCard && heroVideoEl) {
+  if (heroBanner && heroNavbar && heroTitle && heroVideoCard && heroVideoEl) {
     const heroTitleParts = heroTitle.querySelectorAll('.hero-banner__title-dark, .hero-banner__title-brand');
     let heroCtx = null;
     let hasTransitioned = false;
@@ -286,7 +261,6 @@ function initAnimations() {
     heroVideoEl.addEventListener(
       'ended',
       () => {
-        markHeroAsPlayed();
         transitionHeroToFinalLayout(false);
         heroVideoEl.loop = true;
         heroVideoEl.currentTime = 0;
@@ -308,15 +282,9 @@ function initAnimations() {
 
     const playPromise = heroVideoEl.play();
     if (playPromise && typeof playPromise.then === 'function') {
-      playPromise
-        .then(() => {
-          markHeroAsPlayed();
-        })
-        .catch(() => {
-          transitionHeroToFinalLayout(true);
-        });
-    } else {
-      markHeroAsPlayed();
+      playPromise.catch(() => {
+        transitionHeroToFinalLayout(true);
+      });
     }
 
     window.addEventListener('pagehide', () => {

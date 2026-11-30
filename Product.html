@@ -74,6 +74,7 @@
         <span class="navbar__cart-counter" data-cart-count data-node-id="I1147:4585;1023:324;515:203">1</span>
       </a>
       </div>
+      <div class="mp-wave mp-wave--nav" data-wave="top" aria-hidden="true"></div>
     </nav>
 
     <!-- Mobile / Tablet Navigation Drawer -->
@@ -310,12 +311,7 @@
            ================================================================== -->
       <section class="pdp-description-section" aria-labelledby="pdp-desc-heading" data-node-id="1147:4649">
         <!-- Top Scalloped Weave Decoration -->
-        <div class="pdp-weave pdp-weave--top" aria-hidden="true" data-node-id="1154:7293">
-          <picture>
-            <source media="(max-width: 767px)" srcset="assets/icons/weave-top-mobile.svg" />
-            <img src="assets/icons/weave-top.svg" alt="" class="pdp-weave__img" />
-          </picture>
-        </div>
+        <div class="pdp-weave pdp-weave--top mp-wave mp-wave--top" data-wave="top" data-wave-scale="2" aria-hidden="true" data-node-id="1154:7293"></div>
 
         <h2 class="pdp-description-section__title" id="pdp-desc-heading" data-node-id="1147:4650">
           Product Description
@@ -379,12 +375,7 @@
         </div>
 
         <!-- Bottom Scalloped Weave Decoration -->
-        <div class="pdp-weave pdp-weave--bottom" aria-hidden="true" data-node-id="1154:7302">
-          <picture>
-            <source media="(max-width: 767px)" srcset="assets/icons/weave-bottom-mobile.svg" />
-            <img src="assets/icons/weave-bottom.svg" alt="" class="pdp-weave__img" />
-          </picture>
-        </div>
+        <div class="pdp-weave pdp-weave--bottom mp-wave mp-wave--bottom" data-wave="bottom" data-wave-scale="2" aria-hidden="true" data-node-id="1154:7302"></div>
       </section>
 
       <!-- ==================================================================
@@ -420,6 +411,20 @@
       </section>
     </div>
   </main>
+
+  <!-- Added to Cart Floating Prompt (Figma Node: 1530:1250) -->
+  <a
+    href="cart.html"
+    class="pdp-added-toast"
+    role="status"
+    aria-live="polite"
+    aria-hidden="true"
+    data-pdp-added-toast
+    data-node-id="1530:1250"
+  >
+    <span class="pdp-added-toast__label" data-node-id="1530:1249">Item added</span>
+    <span class="pdp-added-toast__cta" data-node-id="1530:1251">Go to Cart</span>
+  </a>
 
   <!-- ======================================================================
        5. FOOTER (Figma Nodes: 1147:4761 / 1121:5853 / 1121:6064)

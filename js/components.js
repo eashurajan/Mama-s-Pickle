@@ -1880,6 +1880,28 @@ function initProductDetailPage() {
 
   const addToCartBtn = pdpMain.querySelector('[data-pdp-add-to-cart]');
   const qtyControlEl = pdpMain.querySelector('[data-pdp-qty-control]');
+  const addedToastEl = document.querySelector('[data-pdp-added-toast]');
+  let addedToastTimer = null;
+
+  const hidePdpAddedToast = () => {
+    if (!addedToastEl) return;
+    if (addedToastTimer) {
+      clearTimeout(addedToastTimer);
+      addedToastTimer = null;
+    }
+    addedToastEl.classList.remove('is-visible');
+    addedToastEl.setAttribute('aria-hidden', 'true');
+  };
+
+  const showPdpAddedToast = () => {
+    if (!addedToastEl) return;
+    if (addedToastTimer) clearTimeout(addedToastTimer);
+    addedToastEl.classList.add('is-visible');
+    addedToastEl.setAttribute('aria-hidden', 'false');
+    addedToastTimer = setTimeout(() => {
+      hidePdpAddedToast();
+    }, 5000);
+  };
 
   const ingredientsEl = pdpMain.querySelector('[data-pdp-ingredients]');
   const preparationEl = pdpMain.querySelector('[data-pdp-preparation]');
@@ -1929,8 +1951,7 @@ function initProductDetailPage() {
     const unitPrice = sizeData.price;
 
     if (priceEl) {
-      const displayQty = isAddedOnPdp ? activeQuantity : 1;
-      priceEl.textContent = `₹ ${unitPrice * displayQty}`;
+      priceEl.textContent = `₹ ${unitPrice}`;
     }
 
     if (addToCartBtn) {
@@ -1958,6 +1979,7 @@ function initProductDetailPage() {
             isAddedOnPdp = false;
             activeQuantity = 1;
             removeCartItem(activeProduct.slug, activeSizeKey);
+            hidePdpAddedToast();
             syncPdpCartControlUI({ openDropdownImmediately: false });
           },
         });
@@ -2411,6 +2433,7 @@ function initProductDetailPage() {
       });
 
       syncPdpCartControlUI({ openDropdownImmediately: true });
+      showPdpAddedToast();
     });
   }
 
@@ -2718,6 +2741,90 @@ function initCartPage() {
   syncResponsivePanelOffset();
 }
 
+/**
+ * Initializes responsive repeating scalloped SVG waves for section edges and top navigation.
+ * Preserves the original weave-top/weave-bottom geometry scaled to 1/50th of the 1440px desktop width (28.8px per unit).
+ */
+function initResponsiveWaves() {
+  const waveContainers = document.querySelectorAll('[data-wave]');
+  if (!waveContainers.length) return;
+
+  const BASE_UNIT_WIDTH = 28.8;
+  const BASE_UNIT_HEIGHT = 9.28;
+  const BASE_TOP_BAND = 2.08;
+  const BASE_TOP_CP_Y = 11.68;
+  const BASE_CURVE_DELTA = 9.6;
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+
+  const buildWaveSvg = (direction, count, scale) => {
+    const unitWidth = BASE_UNIT_WIDTH * scale;
+    const unitHeight = Number((BASE_UNIT_HEIGHT * scale).toFixed(2));
+    const topBand = Number((BASE_TOP_BAND * scale).toFixed(3));
+    const topCpY = Number((BASE_TOP_CP_Y * scale).toFixed(3));
+    const bottomBandY = Number((unitHeight - topBand).toFixed(3));
+    const bottomCpY = Number((bottomBandY - BASE_CURVE_DELTA * scale).toFixed(3));
+
+    const totalWidth = Number((count * unitWidth).toFixed(2));
+    const svg = document.createElementNS(SVG_NS, 'svg');
+    svg.setAttribute('class', 'mp-wave__svg');
+    svg.setAttribute('width', String(totalWidth));
+    svg.setAttribute('height', String(unitHeight));
+    svg.setAttribute('viewBox', `0 0 ${totalWidth} ${unitHeight}`);
+    svg.setAttribute('fill', 'none');
+    svg.setAttribute('aria-hidden', 'true');
+
+    const isBottom = direction === 'bottom';
+    const baseY = isBottom ? unitHeight : 0;
+    const bandY = isBottom ? bottomBandY : topBand;
+    const cpY = isBottom ? bottomCpY : topCpY;
+
+    const parts = [`M0 ${baseY} H${totalWidth} V${bandY}`];
+    for (let i = count - 1; i >= 0; i -= 1) {
+      const xEnd = Number((i * unitWidth).toFixed(3));
+      const cp1x = Number((xEnd + unitWidth * 0.75).toFixed(3));
+      const cp2x = Number((xEnd + unitWidth * 0.25).toFixed(3));
+      parts.push(`C${cp1x} ${cpY} ${cp2x} ${cpY} ${xEnd} ${bandY}`);
+    }
+    parts.push('Z');
+
+    const path = document.createElementNS(SVG_NS, 'path');
+    path.setAttribute('d', parts.join(' '));
+    path.setAttribute('fill', '#ffffff');
+    svg.appendChild(path);
+    return svg;
+  };
+
+  const renderWave = (container, measuredWidth) => {
+    const scale = Math.max(0.25, Number(container.dataset.waveScale || 1));
+    const unitWidth = BASE_UNIT_WIDTH * scale;
+    const availableWidth = measuredWidth || container.getBoundingClientRect().width || window.innerWidth;
+    if (availableWidth <= 0) return;
+    const count = Math.max(1, Math.ceil(availableWidth / unitWidth));
+    const prevCount = Number(container.dataset.waveCount || 0);
+    if (count === prevCount) return;
+
+    container.dataset.waveCount = String(count);
+    const direction = container.dataset.wave === 'bottom' ? 'bottom' : 'top';
+    container.replaceChildren(buildWaveSvg(direction, count, scale));
+  };
+
+  waveContainers.forEach((container) => renderWave(container));
+
+  if (typeof ResizeObserver === 'function') {
+    const observer = new ResizeObserver((entries) => {
+      entries.forEach((entry) => {
+        const width = entry.contentBoxSize?.[0]?.inlineSize ?? entry.contentRect.width;
+        renderWave(entry.target, width);
+      });
+    });
+    waveContainers.forEach((container) => observer.observe(container));
+  } else {
+    window.addEventListener('resize', () => {
+      waveContainers.forEach((container) => renderWave(container));
+    }, { passive: true });
+  }
+}
+
 if (typeof window !== 'undefined') {
   window.initCartCounter = initCartCounter;
   window.initNavbarDrawer = initNavbarDrawer;
@@ -2731,4 +2838,5 @@ if (typeof window !== 'undefined') {
   window.initProductDetailPage = initProductDetailPage;
   window.initContactForm = initContactForm;
   window.initCartPage = initCartPage;
+  window.initResponsiveWaves = initResponsiveWaves;
 }
